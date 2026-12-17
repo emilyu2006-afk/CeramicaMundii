@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CERAMICA MUNDI — 世界花器圖鑑</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cormorant Garamond (Serif) & Noto Serif TC & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500&family=Noto+Serif+TC:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <!-- 全站共用樣式 (模擬 style.css) -->
+    <style>
+        :root {
+            --bg-primary: #ffffff00;      /* 純全白背景 */
+            --bg-secondary: #f8f8f800;    /* 極淺灰輔助色 */
+            --text-primary: #111111;    /* 純墨黑 */
+            --text-secondary: #666666;  /* 中灰 */
+            --accent-color: #111111;    /* 極簡黑強調色 */
+            --border-color: rgba(0, 0, 0, 0.08);
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'Inter', 'Noto Serif TC', sans-serif;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .font-serif-editorial {
+            font-family: 'Cormorant Garamond', 'Noto Serif TC', serif;
+        }
+
+        /* 隱藏捲軸但保留滑動功能 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Wschupfer 風格自動水平無限滑動軌道 */
+        .marquee-wrapper {
+            display: flex;
+            align-items: center;
+            width: max-content;
+            animation: scrollLeft 65s linear infinite;
+        }
+
+        .marquee-wrapper:hover {
+            animation-play-state: paused;
+        }
+
+        @keyframes scrollLeft {
+            0% {
+                transform: translateX(0);
+            }
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+
+        /* 圖片懸停微幅放大質感 */
+        .gallery-card img {
+            transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1), filter 0.6s ease;
+        }
+        .gallery-card:hover img {
+            transform: scale(1.04);
+        }
+        .gallery-card:hover img.no-hover-zoom {
+            transform: none;
+        }
+
+        /* 頁面切換淡入動畫 */
+        .page-view {
+            display: none;
+            opacity: 0;
+            transform: translateY(12px);
+            transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .page-view.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .page-view:not(.active) {
+            display: none;
+        }
+
+        /* 導覽列底線動畫 */
+        .nav-link {
+            position: relative;
+            padding-bottom: 2px;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background-color: var(--text-primary);
+            transition: width 0.35s ease;
+        }
+        .nav-link:hover::after,
+        .nav-link.active-link::after {
+            width: 100%;
+        }
+
+        /* 詳情彈窗動畫 */
+        #detail-modal {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        #detail-modal.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        #game-modal {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        #game-modal.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        #smash-arena {
+            position: relative;
+            height: 360px;
+            overflow: hidden;
+            touch-action: none;
+            cursor: grab;
+            background: linear-gradient(to bottom, #f8f6f1 0%, #f8f6f1 88%, #e8e1d7 88%, #e8e1d7 100%);
+        }
+        #smash-arena.aiming {
+            cursor: grabbing;
+        }
+        #smash-vase {
+            position: absolute;
+            top: 12px;
+            left: 50%;
+            width: 220px;
+            height: 280px;
+            object-fit: contain;
+            transform: translateX(-50%);
+            user-select: none;
+            -webkit-user-drag: none;
+        }
+        #smash-vase.dropping {
+            animation: vase-throw 0.7s cubic-bezier(0.4, 0, 0.8, 0.25) forwards;
+        }
+        @keyframes vase-throw {
+            0% { transform: translate(-50%, 0) rotate(0) scale(1); opacity: 1; }
+            68% {
+                transform: translate(calc(-50% + var(--throw-x)), var(--throw-y)) rotate(var(--throw-rotation)) scale(0.78);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(calc(-50% + var(--throw-end-x)), var(--throw-end-y)) rotate(var(--throw-rotation)) scale(0.78);
+                opacity: 0;
+            }
+        }
+        #throw-aim {
+            position: absolute;
+            inset: 0;
+            display: none;
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+            pointer-events: none;
+        }
+        #smash-arena.aiming #throw-aim {
+            display: block;
+        }
+        #throw-aim line {
+            stroke: #245b9e;
+            stroke-width: 4;
+            stroke-linecap: round;
+            stroke-dasharray: 9 7;
+        }
+        .smash-fragment {
+            position: absolute;
+            top: 12px;
+            left: calc(50% - 110px);
+            width: 220px;
+            height: 280px;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: contain;
+            opacity: 0;
+            transform: translate(0, 0) rotate(0);
+            transition: transform 0.75s cubic-bezier(0.2, 0.75, 0.25, 1), opacity 0.15s ease;
+        }
+        #smash-arena.broken .smash-fragment {
+            opacity: 1;
+            transform: translate(var(--fragment-x), var(--fragment-y)) rotate(var(--fragment-rotation));
+        }
+        #paint-canvas {
+            touch-action: none;
+            cursor: crosshair;
+        }
+        #paint-brush-size {
+            accent-color: var(--text-primary);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- 固定極簡導覽列 -->
+    <header class="fixed top-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-b border-[var(--border-color)]">
+        <div class="max-w-[1600px] mx-auto px-6 md:px-12 h-20 flex items-center justify-between">
+            <!-- 網站標誌 -->
+            <a href="#home" onclick="navigateTo('home')" class="font-serif-editorial text-xl md:text-2xl tracking-[0.18em] uppercase font-medium flex items-center gap-3">
+                <span>Ceramica Mundi</span>
+                <span class="hidden sm:inline text-xs tracking-[0.25em] text-[var(--text-secondary)] border-l border-[var(--border-color)] pl-3">世界花器圖鑑</span>
+            </a>
+
+            <!-- 導覽選單 (對應 4 個頁面) -->
+            <nav class="hidden md:flex items-center gap-10 text-xs tracking-[0.18em] uppercase">
+                <a href="#east" onclick="navigateTo('east')" class="nav-link" data-nav="east">East 東方窯火</a>
+                <a href="#west" onclick="navigateTo('west')" class="nav-link" data-nav="west">West 西方與歐洲</a>
+                <a href="#modern" onclick="navigateTo('modern')" class="nav-link" data-nav="modern">Contemporary 當代與世界</a>
+            </nav>
+
+            <!-- 手機版選單按鈕 -->
+            <button onclick="toggleMobileMenu()" class="md:hidden text-xs tracking-[0.2em] uppercase border border-[var(--text-primary)] px-4 py-2 rounded-full">
+                Menu
+            </button>
+        </div>
+
+        <!-- 手機版下拉選單 -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-[var(--border-color)] px-6 py-6 flex flex-col gap-5 text-sm tracking-[0.15em] uppercase">
+            <a href="#east" onclick="navigateTo('east'); toggleMobileMenu()">East 東方古典與東亞</a>
+            <a href="#west" onclick="navigateTo('west'); toggleMobileMenu()">West 西方古典與歐洲彩陶</a>
+            <a href="#modern" onclick="navigateTo('modern'); toggleMobileMenu()">Contemporary 當代雕塑與北非工藝</a>
+        </div>
+    </header>
+
+    <!-- 主內容區 -->
+    <main class="flex-1 pt-20">
+
+        <!-- ==================== 頁面 1: 入口首頁 (index.html) ==================== -->
+        <section id="page-home" class="page-view active min-h-[calc(100vh-5rem)] flex flex-col justify-between">
+            <!-- 頂部留白與極簡標題 -->
+            <div class="px-6 md:px-12 pt-10 md:pt-14 pb-6 flex flex-col md:flex-row md:items-end justify-between gap-6">
+                <div>
+                    <p class="text-[11px] tracking-[0.25em] uppercase text-[var(--text-secondary)] mb-2">Curated Archive · 01 — 08</p>
+                    <h1 class="font-serif-editorial text-4xl md:text-6xl font-light tracking-tight leading-none">
+                        The Art of <span class="italic">Vessels</span>
+                    </h1>
+                </div>
+                <div class="flex items-center gap-4 text-xs tracking-[0.15em] text-[var(--text-secondary)]">
+                    <span class="w-2 h-2 rounded-full bg-[var(--accent-color)] animate-pulse"></span>
+                    <span>滑鼠懸停暫停 · 點擊花器探索完整圖鑑</span>
+                </div>
+            </div>
+
+            <!-- Wschupfer 風格自動滑動水平藝廊 (只放每個不同陶器的質感照片與極簡編號) -->
+            <div id="marquee-viewport" class="w-full overflow-hidden py-8 md:py-12 cursor-grab active:cursor-grabbing select-none">
+                <div id="marquee-track" class="marquee-wrapper gap-8 md:gap-12 px-6">
+                    <!-- JS 動態注入 2 組卡片以實現無縫無限循環 -->
+                </div>
+            </div>
+
+            <!-- 底部快速分類導覽條 -->
+            <div class="px-6 md:px-12 pb-10 pt-6 border-t border-[var(--border-color)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs tracking-[0.18em] uppercase">
+                <div class="flex flex-wrap gap-6 md:gap-10">
+                    <button onclick="navigateTo('east')" class="hover:text-[var(--accent-color)] transition-colors">01 / 東方古典青花與燒物 →</button>
+                    <button onclick="navigateTo('west')" class="hover:text-[var(--accent-color)] transition-colors">02 / 西方雙耳瓶與歐洲彩陶 →</button>
+                    <button onclick="navigateTo('modern')" class="hover:text-[var(--accent-color)] transition-colors">03 / 當代熔岩釉與綠釉陶器 →</button>
+                </div>
+                <p class="text-[var(--text-secondary)]">© 2026 Ceramica Mundi Archive</p>
+            </div>
+        </section>
+
+        <!-- ==================== 頁面 2: 東方窯火 (east.html) ==================== -->
+        <section id="page-east" class="page-view max-w-[1600px] mx-auto px-6 md:px-12 pt-0 pb-16 md:pb-24">
+            <figure class="w-full h-[100px] md:h-[500px] bg-transparent mb-12 md:mb-16 overflow-hidden">
+                <img src="picture/1779380999434-bmwj00.webp" alt="東方青花瓷花瓶" class="block w-full h-full object-contain" loading="lazy">
+            </figure>
+            <div class="max-w-3xl mb-16 md:mb-24">
+                <p class="text-[11px] tracking-[0.25em] uppercase text-[var(--accent-color)] mb-4">Chapter 01 · East Asia</p>
+                <h2 class="font-serif-editorial text-4xl md:text-6xl font-light mb-6">東方窯火與器物精神</h2>
+                <p class="text-[var(--text-secondary)] leading-relaxed font-light text-base md:text-lg">
+                    從景德鎮鈷藍料在白瓷上暈染出的青花山水，到高麗青瓷溫潤如玉的「翡色」鑲嵌，再到日本信樂與備前燒順應自然火痕的寂靜美學。東方花器不僅是盛花容器，更是人與土、火對話的哲學載體。
+                </p>
+            </div>
+            <div id="grid-east" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12 md:gap-16">
+                <!-- JS 動態生成 -->
+            </div>
+            <section class="mt-16 border-t border-[var(--border-color)] pt-10">
+                <h3 class="font-serif-editorial text-3xl mb-5">花器放鬆小遊戲</h3>
+                <div class="flex flex-wrap gap-4">
+                    <button type="button" onclick="openGame('smash')" class="border border-[var(--text-primary)] px-6 py-3 text-xs tracking-[0.16em] uppercase hover:bg-[var(--text-primary)] hover:text-white transition-colors">陶器碎碎樂</button>
+                    <button type="button" onclick="openGame('paint')" class="border border-[var(--text-primary)] px-6 py-3 text-xs tracking-[0.16em] uppercase hover:bg-[var(--text-primary)] hover:text-white transition-colors">花器塗色小遊戲</button>
+                </div>
+            </section>
+        </section>
+
+        <!-- ==================== 頁面 3: 西方與歐洲 (west.html) ==================== -->
+        <section id="page-west" class="page-view max-w-[1600px] mx-auto px-6 md:px-12 py-16 md:py-24">
+            <figure class="w-full h-[100px] md:h-[500px] bg-transparent mb-12 md:mb-16 overflow-hidden">
+                <img src="picture/images (3).jpg" alt="荷蘭台夫特藍陶鬱金香花瓶" class="block w-full h-full object-contain" loading="lazy">
+            </figure>
+            <div class="max-w-3xl mb-16 md:mb-24">
+                <p class="text-[11px] tracking-[0.25em] uppercase text-[var(--accent-color)] mb-4">Chapter 02 · Western & European</p>
+                <h2 class="font-serif-editorial text-4xl md:text-6xl font-light mb-6">西方古典與歐洲彩陶</h2>
+                <p class="text-[var(--text-secondary)] leading-relaxed font-light text-base md:text-lg">
+                    古希臘雙耳瓶以黑繪與紅繪記錄史詩神話；文藝復興時期的義大利馬約利卡彩陶（Maiolica）以錫釉呈現絢麗的敘事色彩；而荷蘭台夫特藍陶則將東方青花語彙轉化為獨特的鬱金香塔型花瓶。
+                </p>
+            </div>
+            <div id="grid-west" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12 md:gap-16">
+                <!-- JS 動態生成 -->
+            </div>
+            <section class="mt-16 border-t border-[var(--border-color)] pt-10">
+                <h3 class="font-serif-editorial text-3xl mb-5">花器放鬆小遊戲</h3>
+                <div class="flex flex-wrap gap-4">
+                    <button type="button" onclick="openGame('smash')" class="border border-[var(--text-primary)] px-6 py-3 text-xs tracking-[0.16em] uppercase hover:bg-[var(--text-primary)] hover:text-white transition-colors">陶器碎碎樂</button>
+                    <button type="button" onclick="openGame('paint')" class="border border-[var(--text-primary)] px-6 py-3 text-xs tracking-[0.16em] uppercase hover:bg-[var(--text-primary)] hover:text-white transition-colors">花器塗色小遊戲</button>
+                </div>
+            </section>
+        </section>
+
+        <!-- ==================== 頁面 4: 當代與世界 (modern.html) ==================== -->
+        <section id="page-modern" class="page-view max-w-[1600px] mx-auto px-6 md:px-12 py-16 md:py-24">
+            <figure class="w-full h-[100px] md:h-[500px] bg-transparent mb-12 md:mb-16 overflow-hidden">
+                <img src="picture/任徐乙凡《繁花》.webp" alt="西德熔岩釉花瓶" class="w-full h-full object-contain" loading="lazy">
+            </figure>
+            <div class="max-w-3xl mb-16 md:mb-24">
+                <p class="text-[11px] tracking-[0.25em] uppercase text-[var(--accent-color)] mb-4">Chapter 03 · Contemporary & Global</p>
+                <h2 class="font-serif-editorial text-4xl md:text-6xl font-light mb-6">當代雕塑與世界工藝</h2>
+                <p class="text-[var(--text-secondary)] leading-relaxed font-light text-base md:text-lg">
+                    跨入當代與多元地域，摩洛哥塔梅格魯特（Tamegroute）以礦物與天然樹脂燒製出深邃綠釉；戰後西德的熔岩釉（Fat Lava）展現狂放的實驗性肌理；北歐極簡花器則以純粹幾何與留白定義現代空間。
+                </p>
+            </div>
+            <div id="grid-modern" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12 md:gap-16">
+                <!-- JS 動態生成 -->
+            </div>
+            <section class="mt-16 border-t border-[var(--border-color)] pt-10">
+                <h3 class="font-serif-editorial text-3xl mb-5">花器放鬆小遊戲</h3>
+                <div class="flex flex-wrap gap-4">
+                    <button type="button" onclick="openGame('smash')" class="border border-[var(--text-primary)] px-6 py-3 text-xs tracking-[0.16em] uppercase hover:bg-[var(--text-primary)] hover:text-white transition-colors">陶器碎碎樂</button>
+                    <button type="button" onclick="openGame('paint')" class="border border-[var(--text-primary)] px-6 py-3 text-xs tracking-[0.16em] uppercase hover:bg-[var(--text-primary)] hover:text-white transition-colors">花器塗色小遊戲</button>
+                </div>
+            </section>
+        </section>
+
+    </main>
+
+    <!-- 沉浸式詳情鑑賞彈窗 (點擊任何花器照片開啟，內含多張照片與完整知識介紹) -->
+    <div id="detail-modal" class="fixed inset-0 z-50 bg-white overflow-y-auto">
+        <div class="max-w-[1500px] mx-auto px-6 md:px-12 py-8 md:py-12">
+            <!-- 關閉按鈕列 -->
+            <div class="flex items-center justify-between border-b border-[var(--border-color)] pb-6 mb-10 md:mb-14 sticky top-0 bg-white/95 backdrop-blur-sm z-10 pt-2">
+                <div class="text-xs tracking-[0.2em] uppercase text-[var(--text-secondary)]" id="modal-category">CATEGORY</div>
+                <button onclick="closeDetailModal()" class="text-xs tracking-[0.2em] uppercase border border-[var(--text-primary)] px-5 py-2.5 rounded-full hover:bg-[var(--text-primary)] hover:text-white transition-colors">
+                    Close 關閉圖鑑 ×
+                </button>
+            </div>
+
+            <!-- 內容主體 -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20">
+                <!-- 左側：文字知識與工藝檔案 (5欄) -->
+                <div class="lg:col-span-5 flex flex-col justify-between">
+                    <div>
+                        <h3 id="modal-title-en" class="font-serif-editorial italic text-xl text-[var(--accent-color)] mb-2"></h3>
+                        <h2 id="modal-title" class="font-serif-editorial text-4xl md:text-5xl font-light leading-tight mb-8"></h2>
+                        
+                        <div class="grid grid-cols-2 gap-6 py-6 border-y border-[var(--border-color)] mb-8 text-sm">
+                            <div>
+                                <p class="text-[10px] tracking-[0.2em] uppercase text-[var(--text-secondary)] mb-1">起源與年代</p>
+                                <p id="modal-origin" class="font-medium"></p>
+                            </div>
+                            <div>
+                                <p class="text-[10px] tracking-[0.2em] uppercase text-[var(--text-secondary)] mb-1">核心技法 / 釉藥</p>
+                                <p id="modal-technique" class="font-medium"></p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-6 text-[var(--text-secondary)] leading-relaxed font-light">
+                            <div>
+                                <h4 class="text-xs tracking-[0.2em] uppercase text-[var(--text-primary)] mb-2 font-medium">歷史脈絡與背景</h4>
+                                <p id="modal-history"></p>
+                            </div>
+                            <div>
+                                <h4 class="text-xs tracking-[0.2em] uppercase text-[var(--text-primary)] mb-2 font-medium">器型與工藝解析</h4>
+                                <p id="modal-craft"></p>
+                            </div>
+                            <div>
+                                <h4 class="text-xs tracking-[0.2em] uppercase text-[var(--text-primary)] mb-2 font-medium">鑑賞與插花建議</h4>
+                                <p id="modal-tips"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右側：多張高質感寫真畫廊 (7欄) -->
+                <div id="modal-images" class="lg:col-span-7 space-y-8">
+                    <!-- JS 動態注入多張照片 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="game-modal" class="fixed inset-0 z-[60] bg-black/50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="game-modal-title" aria-hidden="true" onclick="if (event.target === this) closeGameModal()">
+        <div class="w-full max-w-4xl max-h-[92vh] overflow-y-auto bg-white px-5 py-6 md:px-8 md:py-8" onclick="event.stopPropagation()">
+            <div class="flex items-start justify-between gap-6 border-b border-[var(--border-color)] pb-5">
+                <div>
+                    <p class="text-[10px] tracking-[0.2em] uppercase text-[var(--text-secondary)] mb-2">Ceramica Mundi · Mini Games</p>
+                    <h2 id="game-modal-title" class="font-serif-editorial text-3xl md:text-4xl">花器放鬆小遊戲</h2>
+                </div>
+                <button type="button" onclick="closeGameModal()" class="shrink-0 border border-[var(--text-primary)] px-4 py-2 text-xs tracking-[0.15em] uppercase">關閉 ×</button>
+            </div>
+
+            <div class="flex flex-wrap gap-3 py-5" role="tablist" aria-label="選擇小遊戲">
+                <button id="game-tab-smash" type="button" role="tab" aria-controls="game-panel-smash" aria-selected="true" onclick="showGame('smash')" class="border border-[var(--text-primary)] bg-[var(--text-primary)] text-white px-4 py-2 text-xs tracking-[0.12em]">陶器碎碎樂</button>
+                <button id="game-tab-paint" type="button" role="tab" aria-controls="game-panel-paint" aria-selected="false" onclick="showGame('paint')" class="border border-[var(--text-primary)] px-4 py-2 text-xs tracking-[0.12em]">花器塗色</button>
+            </div>
+
+            <div class="mb-6">
+                <p class="text-xs tracking-[0.12em] text-[var(--text-secondary)] mb-3">先選一個喜歡的去背花器</p>
+                <div id="game-vase-picker" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-8 gap-3"></div>
+            </div>
+
+            <section id="game-panel-smash" role="tabpanel" aria-labelledby="game-tab-smash">
+                <p class="text-sm text-[var(--text-secondary)] mb-4">在花瓶上按住滑鼠並拖曳瞄準，放開後就會朝該方向投擲，落地後碎裂。</p>
+                <div id="smash-arena" class="rounded-sm">
+                    <img id="smash-vase" src="picture/74018154-MKT.png" alt="準備摔落的青花瓷花瓶">
+                    <svg id="throw-aim" viewBox="0 0 1000 360" preserveAspectRatio="none" aria-hidden="true">
+                        <defs>
+                            <marker id="throw-arrow-head" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+                                <path d="M0,0 L10,5 L0,10 z" fill="#245b9e"></path>
+                            </marker>
+                        </defs>
+                        <line id="throw-aim-line" x1="0" y1="0" x2="0" y2="0" marker-end="url(#throw-arrow-head)"></line>
+                    </svg>
+                    <div id="smash-fragments" aria-hidden="true"></div>
+                    <div class="absolute bottom-5 left-0 right-0 text-center text-[10px] tracking-[0.35em] uppercase text-[var(--text-secondary)]">Floor</div>
+                </div>
+                <div class="flex flex-wrap items-center gap-3 mt-4">
+                    <button type="button" onclick="resetSmashGame()" class="border border-[var(--text-primary)] px-5 py-3 text-xs tracking-[0.15em] uppercase">再玩一次</button>
+                    <p id="smash-status" class="text-sm text-[var(--text-secondary)]" aria-live="polite">準備好了就摔下去吧。</p>
+                </div>
+            </section>
+
+            <section id="game-panel-paint" role="tabpanel" aria-labelledby="game-tab-paint" class="hidden">
+                <p class="text-sm text-[var(--text-secondary)] mb-4">選顏色後，在花器上按住拖曳塗色；筆觸會留在器身範圍內。</p>
+                <div class="flex flex-col items-center gap-4">
+                    <canvas id="paint-canvas" width="420" height="340" class="w-full max-w-[420px] h-[340px] bg-[#F8F6F1] border border-[var(--border-color)]" aria-label="花器塗色畫布"></canvas>
+                    <div class="flex flex-wrap items-center justify-center gap-3" aria-label="塗色選擇">
+                        <button type="button" data-paint-color="#245b9e" aria-label="藍色" aria-pressed="true" class="h-9 w-9 rounded-full border-2 border-black ring-2 ring-offset-2 ring-black" style="background-color:#245b9e"></button>
+                        <button type="button" data-paint-color="#568a66" aria-label="綠色" aria-pressed="false" class="h-9 w-9 rounded-full border-2 border-white" style="background-color:#568a66"></button>
+                        <button type="button" data-paint-color="#bd4b3b" aria-label="紅色" aria-pressed="false" class="h-9 w-9 rounded-full border-2 border-white" style="background-color:#bd4b3b"></button>
+                        <button type="button" data-paint-color="#d0a13b" aria-label="金黃色" aria-pressed="false" class="h-9 w-9 rounded-full border-2 border-white" style="background-color:#d0a13b"></button>
+                        <button type="button" data-paint-color="#7c5aa6" aria-label="紫色" aria-pressed="false" class="h-9 w-9 rounded-full border-2 border-white" style="background-color:#7c5aa6"></button>
+                        <button type="button" data-paint-color="#e7a8b8" aria-label="粉紅色" aria-pressed="false" class="h-9 w-9 rounded-full border-2 border-white" style="background-color:#e7a8b8"></button>
+                        <button type="button" data-paint-color="#e87532" aria-label="橘色" aria-pressed="false" class="h-9 w-9 rounded-full border-2 border-white" style="background-color:#e87532"></button>
+                        <button type="button" data-paint-color="#2a9d8f" aria-label="湖水綠" aria-pressed="false" class="h-9 w-9 rounded-full border-2 border-white" style="background-color:#2a9d8f"></button>
+                        <button type="button" data-paint-color="#80b9df" aria-label="天藍色" aria-pressed="false" class="h-9 w-9 rounded-full border-2 border-white" style="background-color:#80b9df"></button>
+                        <button type="button" data-paint-color="#263b6a" aria-label="深藍色" aria-pressed="false" class="h-9 w-9 rounded-full border-2 border-white" style="background-color:#263b6a"></button>
+                        <button type="button" data-paint-color="#8b5e3c" aria-label="陶土色" aria-pressed="false" class="h-9 w-9 rounded-full border-2 border-white" style="background-color:#8b5e3c"></button>
+                        <button type="button" data-paint-color="#555555" aria-label="深灰色" aria-pressed="false" class="h-9 w-9 rounded-full border-2 border-white" style="background-color:#555555"></button>
+                        <button type="button" data-paint-color="#f0c94a" aria-label="亮黃色" aria-pressed="false" class="h-9 w-9 rounded-full border-2 border-white" style="background-color:#f0c94a"></button>
+                        <button type="button" data-paint-color="#d94b67" aria-label="玫瑰紅" aria-pressed="false" class="h-9 w-9 rounded-full border-2 border-white" style="background-color:#d94b67"></button>
+                        <button type="button" data-paint-color="#9bbd48" aria-label="嫩綠色" aria-pressed="false" class="h-9 w-9 rounded-full border-2 border-white" style="background-color:#9bbd48"></button>
+                    </div>
+                    <label for="paint-brush-size" class="flex items-center gap-3 text-sm text-[var(--text-secondary)]">
+                        筆刷粗細
+                        <input id="paint-brush-size" type="range" min="6" max="52" value="26" class="w-36">
+                        <output id="paint-brush-value" for="paint-brush-size">26</output>
+                    </label>
+                    <button type="button" onclick="resetPaintCanvas()" class="border border-[var(--text-primary)] px-5 py-3 text-xs tracking-[0.15em] uppercase">清除重畫</button>
+                    <p id="paint-status" class="text-sm text-[var(--text-secondary)]" aria-live="polite">挑選顏色，在花器上拖曳塗色。</p>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script>
+        // 完整世界花器圖鑑資料庫 (已更換為 Wikimedia Commons 真實博物館館藏照片，精準對應每款花器)
+        const vesselsData = [
+            {
+                id: 'ming-blue-white',
+                page: 'east',
+                index: '01',
+                title: '東方古典青花與彩繪瓷器',
+                titleEn: 'Blue & White and Famille Rose Porcelain',
+                category: 'East Asia · 中國景德鎮',
+                origin: '元代至清代（14—18世紀）',
+                technique: '高嶺土瓷胎 / 氧化鈷釉下彩 / 粉彩釉上彩',
+                history: '青花瓷起源於唐代，於元代景德鎮成熟定型。工匠以來自波斯的「蘇麻離青」鈷料在素胎上繪製纏枝蓮、龍紋與山水，施以透明釉後以 1300°C 高溫一次燒成。明清時期更發展出五彩與粉彩，成為全球皇室競相收藏的「白色黃金」。',
+                craft: '釉下青花的特點是發色沉穩、永不褪色，筆觸具有中國水墨畫的「料分五色」層次感。彩繪瓷器則在白瓷燒成後二次低溫烘烤，將玻璃白料與礦物顏料融合，呈現粉潤柔雅的立體花卉質感。',
+                tips: '經典梅瓶或賞瓶適合搭配線條疏朗的梅枝、松枝或單支白山茶，讓花枝的曲折與瓷面留白相互呼應。',
+                images: [
+                    'picture/74018154-MKT.png',
+                    'https://www.christies.com/-/media/images/features/articles/2025/04/timeless-elegance-the-evolution-of-imperial-blue-and-white/aa-hp-video-cover-8x5.jpg?h=990&iar=0&w=1584&rev=918533e0b8c9495cbebb19dba327e598&hash=9cb1759aa5aa1076ad1e4606438f3390d9d4cea6',
+                    'picture/1745303316344.png'
+                ]
+            },
+            {
+                id: 'greek-amphora',
+                page: 'west',
+                index: '02',
+                title: '西方古典雙耳瓶與神話彩陶',
+                titleEn: 'Greek Amphora & Mythological Pottery',
+                category: 'Western Classical · 古希臘與地中海',
+                origin: '古希臘時期（公元前 7—4世紀）',
+                technique: '紅陶輪製 / 黑繪法與紅繪法',
+                history: 'Amphora（雙耳瓶）原為地中海貿易中儲存橄欖油與葡萄酒的實用容器，頸部兩側對稱的把手便於搬運與傾倒。隨後演變為祭祀與雅典運動會獎品，瓶身繪滿希臘神話、英雄事蹟與日常宴飲場景。',
+                craft: '希臘陶工利用富含鐵質的紅土，透過精確控制窯爐的「氧化—還原—再氧化」三段燒成，讓塗有精細泥漿的部位呈現深邃漆黑光澤，未塗處則保持溫潤赤陶色，展現驚人的解剖線條與敘事張力。',
+                tips: '建議以雕塑品的形式獨立陳設於玄關或邊桌，亦可插入乾燥橄欖枝、尤加利葉，重現地中海古典氛圍。',
+                images: [
+                    'picture/s-l400-.png',
+                    'picture/il_570xN.661105.png',
+                    'picture/il_1080xN.85803.webp'
+                ]
+            },
+            {
+                id: 'delft-tulip',
+                page: 'west',
+                index: '03',
+                title: '台夫特藍陶鬱金香花瓶',
+                titleEn: 'Delftware Tulipiere Vase',
+                category: 'European · 荷蘭台夫特',
+                origin: '荷蘭黃金時代（17世紀）',
+                technique: '低溫陶胎 / 不透明白色錫釉 / 藍釉手繪',
+                history: '17 世紀荷蘭東印度公司引入大量中國青花瓷，引發歐洲瘋迷。台夫特（Delft）工匠以當地陶土覆上白色錫釉仿製青花瓷，並因應當時「鬱金香狂熱」，發明了有多個獨立小插口的塔型花器（Tulipiere），專用來展示極其昂貴的單支鬱金香。',
+                craft: '多層疊加的寶塔結構可分別注入清水，確保每一株珍貴的鬱金香都能挺立綻放，頂端並飾以巴洛克式花卉或神獸浮雕，藍白對比明快而華麗。',
+                tips: '可於每個孔洞插入不同顏色的鬱金香或洋桔梗，營造出層層堆疊的宮廷式視覺焦點。',
+                images: [
+                    'picture/644.png',
+                    'picture/tulpiere.avif'
+                ]
+            },
+            {
+                id: 'maiolica',
+                page: 'west',
+                index: '04',
+                title: '馬約利卡彩陶',
+                titleEn: 'Italian Maiolica Pottery',
+                category: 'European · 義大利文藝復興',
+                origin: '義大利（15—16世紀）',
+                technique: '錫釉彩陶（Tin-glazed Earthenware）',
+                history: '名稱源自西班牙馬約卡島（Mallorca），文藝復興時期在義大利法恩扎（Faenza）、烏爾比諾等地達到巔峰。工匠在陶土上施白色錫釉，再以黃、藍、綠、橘紅等鮮豔金屬氧化物繪製聖經故事、植物果實與家族紋章。',
+                craft: '馬約利卡彩陶最考驗畫師的「一筆定形」功力，因為未燒製的錫釉粉層極具吸水性，顏料一旦落下便無法修改，因此筆觸充滿生命力與文藝復興時期的油畫感。',
+                tips: '鮮明的彩繪器皿非常適合搭配檸檬枝、向日葵或色澤飽和的季節花卉，點亮餐桌空間。',
+                images: [
+                    'picture/1817914-main-m.png',
+                    'picture/137227461_4125.jpg'
+                ]
+            },
+            {
+                id: 'tamegroute',
+                page: 'modern',
+                index: '05',
+                title: '塔梅格魯特綠釉陶器',
+                titleEn: 'Tamegroute Green Glazed Ceramic',
+                category: 'Global Craft · 摩洛哥南部',
+                origin: '摩洛哥德拉河谷（16世紀延續至今）',
+                technique: '天然銅礦釉 / 棕櫚葉柴燒 / 粗陶手工塑形',
+                history: '源自摩洛哥撒哈拉沙漠邊緣的古老村落 Tamegroute。當地僅有七個世襲陶藝家族掌握這項秘傳釉方，使用德拉河的黏土，結合氧化銅、錳與大麥粉調配出獨特釉藥，在簡陋的地下土窯中以棕櫚葉高溫燒製。',
+                craft: '由於溫度難以人工精控，每一件作品出窯時都會呈現深淺不一的祖母綠、橄欖綠與焦糖色窯變，釉面常帶有自然的流釉、氣泡與手工痕跡，充滿原始而高級的質樸張力。',
+                tips: '深邃的綠色調與乾枯的芒草、仙人掌或白色海芋形成極佳對比，完美契合侘寂與現代地中海風格。',
+                images: [
+                    'picture/Authentic-.png',
+                    'picture/Moroccan-Pottery-7.webp'
+                ]
+            },
+            {
+                id: 'goryeo-celadon',
+                page: 'east',
+                index: '06',
+                title: '高麗青瓷鑲嵌花瓶',
+                titleEn: 'Goryeo Celadon Inlaid Vase',
+                category: 'East Asia · 朝鮮半島',
+                origin: '高麗王朝（11—13世紀）',
+                technique: '象嵌技法（Sanggam） / 翡色青瓷釉',
+                history: '高麗青瓷被譽為「天下第一翡色」，其釉色清透如雨過天青。12 世紀高麗陶工更獨創「象嵌（Sanggam）」鑲嵌工藝，將鶴、雲紋、菊花等優雅圖案刻入半乾坯體，成為韓國國寶級美學代表。',
+                craft: '工匠先在器表陰刻紋樣，再分別填入白土與含鐵黑土，刮平後施以透明青釉高溫燒製。燒成後白土如玉、黑土如墨，透過青綠色釉層若隱若現，展現極致的文人雅致。',
+                tips: '曲線柔美的梅瓶最適合插上一枝帶葉的菊花或素淨的白蓮，靜置於木質茶几上更顯空靈。',
+                images: [
+                    'picture/61XOOKnRisL._AC_.png',
+                    'picture/porcelain-150901-2.jpg'
+                ]
+            },
+            {
+                id: 'shigaraki-bizen',
+                page: 'east',
+                index: '07',
+                title: '信樂燒與備前燒花入',
+                titleEn: 'Shigaraki & Bizen Ware Hanaire',
+                category: 'East Asia · 日本六古窯',
+                origin: '日本室町至桃山時代（14—16世紀）',
+                technique: '無釉柴燒 / 自然灰釉 / 窯變火痕',
+                history: '信樂燒與備前燒皆屬日本「六古窯」，深受茶道宗師千利休「侘茶」思想影響。它們捨棄人工上釉，追求將泥土與赤松木柴燒結合的最原始狀態，被視為最能體現「侘寂（Wabi-Sabi）」精神的花器。',
+                craft: '信樂燒因胎土富含長石粒，燒成後表面呈現溫潤的橙紅色「火色」與白色「焦痕」；備前燒則歷經十餘日連續柴燒，在器表留下「胡麻」（落灰自然結釉）與「緋襷」（稻草捆燒痕跡）的獨一無二紋理。',
+                tips: '花入講究「如花在野」，建議僅取一至兩枝當季野花、椿花或枯枝，更能襯托粗糙陶肌的靜謐之美。',
+                images: [
+                    'picture/f4b03946eba0ea.png',
+                    'picture/images (1).jpg'
+                ]
+            },
+            {
+                id: 'contemporary-sculpture',
+                page: 'modern',
+                index: '08',
+                title: '當代陶藝雕塑',
+                titleEn: 'Contemporary Ceramic Sculpture',
+                category: 'Contemporary · 歐洲當代陶藝',
+                origin: '20 世紀中葉至今',
+                technique: '建築幾何塑形 / 自由釉藥與器型',
+                history: '戰後西德陶藝界展開前衛實驗，創造出如火山岩漿般厚重起泡、色彩濃烈的「熔岩釉（Fat Lava）」花器；與此同時，北歐設計師則走向另一極端，強調有機曲線、啞光素白與純粹的建築幾何比例。',
+                craft: '西德熔岩釉透過高溫讓含氣體的厚釉層破裂沸騰，形成極具觸感的立體肌理；北歐極簡花器則運用精準的霧面炻器釉藥，去除所有繁複裝飾，讓光影在幾何折面上自由流動。',
+                tips: '這類花器本身即為當代雕塑，無論是成組高低錯落擺放，或搭配單支建築感強烈的枝葉，都能成為空間焦點。',
+                images: [
+                    'picture/018-119aa-1-Photoroom.png',
+                    'picture/P2249712440473_4_117381993.jpeg'
+                ]
+            },
+            {
+                id: 'west-german-fat-lava',
+                page: 'modern',
+                index: '09',
+                title: '西德熔岩釉',
+                titleEn: 'West German Fat Lava',
+                category: 'Contemporary · 西德陶藝',
+                origin: '1950—1980 年代',
+                technique: '發泡熔岩釉（Fat Lava）',
+                history: '戰後西德陶藝界展開前衛實驗，創造出厚重起泡、色彩濃烈的「熔岩釉（Fat Lava）」花器。Scheurich、Bay、Carstens 等品牌以工業化量產方式，推動這種充滿火山質感的視覺風格。',
+                craft: '厚釉層在高溫燒成時破裂、沸騰或流動，形成不規則的結晶、氣泡與色塊。每件作品的窯燒結果皆不同，器表具有強烈的原始觸感與雕塑肌理。',
+                tips: '適合搭配濃烈色彩或粗獷的乾燥枝葉，可成組陳列，並利用高低錯落營造當代復古展示效果。',
+                images: [
+                    'picture/mid_century_wes.png',
+                    'picture/s-l1200.jpg'
+                ]
+            },
+            {
+                id: 'nordic-minimalist',
+                page: 'modern',
+                index: '10',
+                title: '北歐極簡花器',
+                titleEn: 'Nordic Minimalist Vessels',
+                category: 'Contemporary · 北歐極簡',
+                origin: '20 世紀中葉至今',
+                technique: '啞光炻器釉 / 有機曲線與幾何比例',
+                history: '北歐陶藝與設計走向純粹、功能與自然質感並重的極簡美學，強調有機曲線、柔和色調，以及適合日常生活的實用比例。',
+                craft: '極簡花器以精準的霧面炻器釉藥、柔和的灰白色調與低飽和色系為特色，刻意減少裝飾，讓光影、輪廓與手工比例成為主要表現。',
+                tips: '適合搭配單支枝葉、乾燥花材或不插花使用，並置於白色牆面或原木家具旁，突顯安靜而精準的北歐比例。',
+                images: [
+                   'picture/original-Photoroom (1).png',
+                   'picture/800x.jpg'
+                ]
+            }
+        ];
+
+        const gameVases = [
+            { id: 'ming-blue-white', name: '青花瓷花瓶', src: 'picture/74018154-MKT.png' },
+            { id: 'delft-tulip', name: '台夫特藍陶', src: 'picture/644.png' },
+            { id: 'goryeo-celadon', name: '高麗青瓷', src: 'picture/61XOOKnRisL._AC_.png' },
+            { id: 'contemporary-vase', name: '當代花器', src: 'picture/018-119aa-1-Photoroom.png' },
+            { id: 'japanese-vase', name: '日式陶瓶', src: 'picture/1817914-main-m.png' },
+            { id: 'classic-vase', name: '古典花瓶', src: 'picture/Authentic-.png' },
+            { id: 'sculptural-vase', name: '雕塑花器', src: 'picture/f4b03946eba0ea.png' },
+            { id: 'rustic-vase', name: '手作陶瓶', src: 'picture/s-l400-.png' }
+        ];
+
+        let selectedGameVase = gameVases[0];
+        let paintImage = new Image();
+        let paintImageReady = false;
+        let paintCanvas;
+        let paintContext;
+        let activePaintColor = '#245b9e';
+        let paintBrushSize = 26;
+        let isPainting = false;
+        let previousPaintPoint = null;
+        let isAimingThrow = false;
+        let isThrowingVase = false;
+        let throwStartPoint = null;
+
+        function initGameFeatures() {
+            const picker = document.getElementById('game-vase-picker');
+            picker.innerHTML = gameVases.map(vase => `
+                <button type="button" data-vase-id="${vase.id}" aria-pressed="false"
+                        onclick="selectGameVase('${vase.id}')"
+                        class="border border-[var(--border-color)] p-2 text-left hover:border-[var(--text-primary)] transition-colors">
+                    <img src="${vase.src}" alt="" class="w-full h-20 object-contain">
+                    <span class="block text-[10px] tracking-wide mt-2">${vase.name}</span>
+                </button>
+            `).join('');
+
+            paintCanvas = document.getElementById('paint-canvas');
+            paintContext = paintCanvas.getContext('2d');
+            paintCanvas.addEventListener('pointerdown', startPainting);
+            paintCanvas.addEventListener('pointermove', continuePainting);
+            paintCanvas.addEventListener('pointerup', stopPainting);
+            paintCanvas.addEventListener('pointercancel', stopPainting);
+            const arena = document.getElementById('smash-arena');
+            arena.addEventListener('pointerdown', startAimingThrow);
+            arena.addEventListener('pointermove', updateThrowAim);
+            arena.addEventListener('pointerup', releaseThrownVase);
+            arena.addEventListener('pointercancel', cancelThrowAim);
+
+            document.querySelectorAll('[data-paint-color]').forEach(button => {
+                button.addEventListener('click', () => setPaintColor(button.dataset.paintColor, button));
+            });
+            document.getElementById('paint-brush-size').addEventListener('input', event => {
+                paintBrushSize = Number(event.target.value);
+                document.getElementById('paint-brush-value').value = String(paintBrushSize);
+            });
+
+            selectGameVase(gameVases[0].id);
+        }
+
+        function selectGameVase(id) {
+            const vase = gameVases.find(item => item.id === id);
+            if (!vase) throw new Error(`Unknown game vase: ${id}`);
+
+            selectedGameVase = vase;
+            document.querySelectorAll('[data-vase-id]').forEach(button => {
+                const isSelected = button.dataset.vaseId === vase.id;
+                button.setAttribute('aria-pressed', String(isSelected));
+                button.classList.toggle('border-[var(--text-primary)]', isSelected);
+                button.classList.toggle('border-[var(--border-color)]', !isSelected);
+                button.classList.toggle('ring-1', isSelected);
+                button.classList.toggle('ring-[var(--text-primary)]', isSelected);
+            });
+
+            const smashImage = document.getElementById('smash-vase');
+            smashImage.src = vase.src;
+            smashImage.alt = `準備摔落的${vase.name}`;
+            resetSmashGame();
+
+            paintImageReady = false;
+            paintImage = new Image();
+            paintImage.onload = () => {
+                paintImageReady = true;
+                resetPaintCanvas();
+            };
+            paintImage.onerror = () => {
+                paintImageReady = false;
+                document.getElementById('paint-status').textContent = `無法載入「${vase.name}」圖片，請重新選擇。`;
+            };
+            paintImage.src = vase.src;
+        }
+
+        function openGame(mode) {
+            const modal = document.getElementById('game-modal');
+            modal.classList.add('open');
+            modal.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+            showGame(mode);
+            resetSmashGame();
+        }
+
+        function closeGameModal() {
+            const modal = document.getElementById('game-modal');
+            modal.classList.remove('open');
+            modal.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+        }
+
+        function showGame(mode) {
+            const isSmash = mode === 'smash';
+            document.getElementById('game-panel-smash').classList.toggle('hidden', !isSmash);
+            document.getElementById('game-panel-paint').classList.toggle('hidden', isSmash);
+
+            const smashTab = document.getElementById('game-tab-smash');
+            const paintTab = document.getElementById('game-tab-paint');
+            smashTab.setAttribute('aria-selected', String(isSmash));
+            paintTab.setAttribute('aria-selected', String(!isSmash));
+            smashTab.classList.toggle('bg-[var(--text-primary)]', isSmash);
+            smashTab.classList.toggle('text-white', isSmash);
+            paintTab.classList.toggle('bg-[var(--text-primary)]', !isSmash);
+            paintTab.classList.toggle('text-white', !isSmash);
+            document.getElementById('game-modal-title').textContent = isSmash ? '陶器碎碎樂' : '花器塗色小遊戲';
+        }
+
+        function resetSmashGame() {
+            const arena = document.getElementById('smash-arena');
+            const vase = document.getElementById('smash-vase');
+            arena.classList.remove('broken');
+            arena.classList.remove('aiming');
+            vase.classList.remove('dropping');
+            vase.style.visibility = 'visible';
+            vase.style.removeProperty('--throw-x');
+            vase.style.removeProperty('--throw-y');
+            vase.style.removeProperty('--throw-rotation');
+            vase.style.removeProperty('--throw-end-x');
+            vase.style.removeProperty('--throw-end-y');
+            vase.onanimationend = null;
+            document.getElementById('smash-fragments').innerHTML = '';
+            isAimingThrow = false;
+            isThrowingVase = false;
+            throwStartPoint = null;
+            document.getElementById('smash-status').textContent = '準備好了就摔下去吧。';
+        }
+
+        function getArenaPoint(event) {
+            const arena = document.getElementById('smash-arena');
+            const rect = arena.getBoundingClientRect();
+            return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+        }
+
+        function startAimingThrow(event) {
+            const arena = document.getElementById('smash-arena');
+            if (event.button !== 0 || event.target.id !== 'smash-vase' ||
+                arena.classList.contains('broken') || isThrowingVase) return;
+
+            isAimingThrow = true;
+            throwStartPoint = getArenaPoint(event);
+            arena.setPointerCapture(event.pointerId);
+            arena.classList.add('aiming');
+            document.getElementById('smash-status').textContent = '瞄準中，放開滑鼠投擲。';
+            updateThrowAim(event);
+        }
+
+        function updateThrowAim(event) {
+            if (!isAimingThrow || !throwStartPoint) return;
+            const arena = document.getElementById('smash-arena');
+            const rect = arena.getBoundingClientRect();
+            const point = getArenaPoint(event);
+            const line = document.getElementById('throw-aim-line');
+            line.setAttribute('x1', String(throwStartPoint.x * 1000 / rect.width));
+            line.setAttribute('y1', String(throwStartPoint.y * 360 / rect.height));
+            line.setAttribute('x2', String(point.x * 1000 / rect.width));
+            line.setAttribute('y2', String(point.y * 360 / rect.height));
+        }
+
+        function releaseThrownVase(event) {
+            if (!isAimingThrow || !throwStartPoint) return;
+            const point = getArenaPoint(event);
+            const deltaX = point.x - throwStartPoint.x;
+            const deltaY = point.y - throwStartPoint.y;
+            isAimingThrow = false;
+            document.getElementById('smash-arena').classList.remove('aiming');
+            throwStartPoint = null;
+            throwGameVase(deltaX, deltaY);
+        }
+
+        function cancelThrowAim() {
+            if (!isAimingThrow) return;
+            isAimingThrow = false;
+            throwStartPoint = null;
+            document.getElementById('smash-arena').classList.remove('aiming');
+            document.getElementById('smash-status').textContent = '準備好了就摔下去吧。';
+        }
+
+        function throwGameVase(deltaX, deltaY) {
+            const arena = document.getElementById('smash-arena');
+            if (arena.classList.contains('broken') || isThrowingVase) return;
+            isThrowingVase = true;
+            const flightX = Math.max(-220, Math.min(220, deltaX * 1.4));
+            const flightY = Math.max(-130, Math.min(100, deltaY * 1.4));
+            const landingX = flightX * 1.12;
+            const landingY = Math.max(160, Math.min(280, flightY + 170));
+            const rotation = Math.max(-75, Math.min(75, deltaX * 0.2 + deltaY * 0.12));
+            const polygons = [
+                '50% 50%, 0 0, 50% 0',
+                '50% 50%, 50% 0, 100% 0',
+                '50% 50%, 100% 0, 100% 50%',
+                '50% 50%, 100% 50%, 100% 100%',
+                '50% 50%, 100% 100%, 50% 100%',
+                '50% 50%, 50% 100%, 0 100%',
+                '50% 50%, 0 100%, 0 50%',
+                '50% 50%, 0 50%, 0 0'
+            ];
+            const offsets = [
+                [-100, 25, -28], [-45, 70, 18], [20, 85, 32], [90, 45, -20],
+                [110, 115, 24], [55, 130, -34], [-35, 115, 16], [-115, 90, -18]
+            ];
+            document.getElementById('smash-fragments').innerHTML = polygons.map((polygon, index) => {
+                const [x, y, rotation] = offsets[index];
+                const fragmentX = x + landingX * 0.55;
+                const fragmentY = y + landingY * 0.55;
+                return `<span class="smash-fragment" style="background-image:url('${selectedGameVase.src}');clip-path:polygon(${polygon});--fragment-x:${fragmentX}px;--fragment-y:${fragmentY}px;--fragment-rotation:${rotation}deg"></span>`;
+            }).join('');
+
+            const vase = document.getElementById('smash-vase');
+            vase.style.setProperty('--throw-x', `${flightX}px`);
+            vase.style.setProperty('--throw-y', `${flightY}px`);
+            vase.style.setProperty('--throw-end-x', `${landingX}px`);
+            vase.style.setProperty('--throw-end-y', `${landingY}px`);
+            vase.style.setProperty('--throw-rotation', `${rotation}deg`);
+            document.getElementById('smash-status').textContent = '花器飛出去了！';
+            vase.onanimationend = () => {
+                if (!isThrowingVase) return;
+                vase.style.visibility = 'hidden';
+                arena.classList.add('broken');
+                isThrowingVase = false;
+                document.getElementById('smash-status').textContent = '碎片散開了，按「再玩一次」重新開始。';
+                vase.onanimationend = null;
+            };
+            vase.classList.add('dropping');
+        }
+
+        function setPaintColor(color, selectedButton) {
+            activePaintColor = color;
+            document.querySelectorAll('[data-paint-color]').forEach(button => {
+                const isSelected = button === selectedButton;
+                button.setAttribute('aria-pressed', String(isSelected));
+                button.classList.toggle('ring-2', isSelected);
+                button.classList.toggle('ring-black', isSelected);
+                button.classList.toggle('ring-offset-2', isSelected);
+                button.classList.toggle('border-black', isSelected);
+                button.classList.toggle('border-white', !isSelected);
+            });
+        }
+
+        function getPaintPoint(event) {
+            const rect = paintCanvas.getBoundingClientRect();
+            return {
+                x: (event.clientX - rect.left) * paintCanvas.width / rect.width,
+                y: (event.clientY - rect.top) * paintCanvas.height / rect.height
+            };
+        }
+
+        function startPainting(event) {
+            if (!paintImageReady || event.button !== 0) return;
+            isPainting = true;
+            paintCanvas.setPointerCapture(event.pointerId);
+            previousPaintPoint = getPaintPoint(event);
+            paintContext.save();
+            paintContext.globalCompositeOperation = 'source-atop';
+            paintContext.globalAlpha = 0.62;
+            paintContext.fillStyle = activePaintColor;
+            paintContext.beginPath();
+            paintContext.arc(previousPaintPoint.x, previousPaintPoint.y, paintBrushSize / 2, 0, Math.PI * 2);
+            paintContext.fill();
+            paintContext.restore();
+        }
+
+        function continuePainting(event) {
+            if (!isPainting || !paintImageReady) return;
+            const point = getPaintPoint(event);
+            paintContext.save();
+            paintContext.globalCompositeOperation = 'source-atop';
+            paintContext.globalAlpha = 0.62;
+            paintContext.strokeStyle = activePaintColor;
+            paintContext.lineWidth = paintBrushSize;
+            paintContext.lineCap = 'round';
+            paintContext.lineJoin = 'round';
+            paintContext.beginPath();
+            paintContext.moveTo(previousPaintPoint.x, previousPaintPoint.y);
+            paintContext.lineTo(point.x, point.y);
+            paintContext.stroke();
+            paintContext.restore();
+            previousPaintPoint = point;
+        }
+
+        function stopPainting() {
+            isPainting = false;
+            previousPaintPoint = null;
+        }
+
+        function resetPaintCanvas() {
+            if (!paintContext || !paintImageReady) return;
+            paintContext.clearRect(0, 0, paintCanvas.width, paintCanvas.height);
+            const maxWidth = 230;
+            const maxHeight = 310;
+            const scale = Math.min(maxWidth / paintImage.naturalWidth, maxHeight / paintImage.naturalHeight);
+            const width = paintImage.naturalWidth * scale;
+            const height = paintImage.naturalHeight * scale;
+            paintContext.drawImage(paintImage, (paintCanvas.width - width) / 2, (paintCanvas.height - height) / 2, width, height);
+            document.getElementById('paint-status').textContent = '挑選顏色，在花器上拖曳塗色。';
+        }
+
+        // 1. 初始化首頁 Wschupfer 風格自動滑動藝廊 (忽大忽小、高低錯落的不規則雜誌排版)
+        function initMarquee() {
+            const track = document.getElementById('marquee-track');
+            const viewport = document.getElementById('marquee-viewport');
+            const doubleList = [...vesselsData, ...vesselsData];
+            
+            // 為每一張卡片設定不同的寬度、長寬比與上下偏移，創造自然的藝廊節奏
+            const editorialStyles = [
+                { width: 'w-[280px] sm:w-[360px] md:w-[420px]', aspect: 'aspect-[3/4]', offset: '-translate-y-6' },
+                { width: 'w-[200px] sm:w-[240px] md:w-[270px]', aspect: 'aspect-[4/5]', offset: 'translate-y-12' },
+                { width: 'w-[300px] sm:w-[400px] md:w-[460px]', aspect: 'aspect-[4/3]', offset: '-translate-y-10' },
+                { width: 'w-[220px] sm:w-[260px] md:w-[300px]', aspect: 'aspect-[2/3]', offset: 'translate-y-6' },
+                { width: 'w-[260px] sm:w-[320px] md:w-[370px]', aspect: 'aspect-square', offset: '-translate-y-8' },
+                { width: 'w-[210px] sm:w-[250px] md:w-[280px]', aspect: 'aspect-[3/5]', offset: 'translate-y-10' },
+                { width: 'w-[320px] sm:w-[380px] md:w-[440px]', aspect: 'aspect-[5/4]', offset: '-translate-y-4' },
+                { width: 'w-[230px] sm:w-[270px] md:w-[310px]', aspect: 'aspect-[3/4]', offset: 'translate-y-8' }
+            ];
+
+            track.innerHTML = doubleList.map((item, idx) => {
+                const style = editorialStyles[idx % editorialStyles.length];
+                return `
+                <article onclick="openDetailModal('${item.id}')" class="gallery-card group cursor-pointer ${style.width} ${style.offset} flex-shrink-0 transition-transform duration-700">
+                    <div class="w-full ${style.aspect} overflow-hidden bg-[#F4F4F400] mb-3">
+                        <img src="${item.images[0]}" alt="${item.title}" loading="lazy"
+                             onerror="this.src='https://placehold.co/600x800/F4F4F4/333333?text=Ceramica'"
+                             class="w-full h-full ${item.id === 'ming-blue-white' ? 'object-contain object-center no-hover-zoom' : item.id === 'delft-tulip' ? 'object-contain object-center scale-[1.18]' : item.id === 'goryeo-celadon' ? 'object-contain object-center scale-[0.92]' : 'object-cover'}">
+                    </div>
+                    <div class="flex items-baseline justify-between gap-4 border-t border-[var(--border-color)] pt-2">
+                        <h3 class="font-serif-editorial text-base md:text-lg tracking-wide group-hover:opacity-60 transition-opacity">${item.title}</h3>
+                        <span class="text-[11px] tracking-[0.2em] text-[var(--text-secondary)]">${item.index}</span>
+                    </div>
+                </article>
+                `;
+            }).join('');
+
+            track.style.animation = 'none';
+
+            let position = 0;
+            let dragging = false;
+            let startX = 0;
+            let dragStartPosition = 0;
+            let dragged = false;
+            let suppressClick = false;
+            let previousTime = performance.now();
+
+            const loopWidth = () => track.scrollWidth / 2;
+
+            function normalizePosition() {
+                const width = loopWidth();
+                if (width > 0) {
+                    position %= width;
+                    if (position > 0) position -= width;
+                }
+            }
+
+            function animate(time) {
+                const elapsed = Math.min((time - previousTime) / 1000, 0.05);
+                previousTime = time;
+
+                if (!dragging) {
+                    position -= 35 * elapsed;
+                    normalizePosition();
+                }
+
+                track.style.transform = `translate3d(${position}px, 0, 0)`;
+                requestAnimationFrame(animate);
+            }
+
+            viewport.addEventListener('pointerdown', event => {
+                if (event.pointerType === 'mouse' && event.button !== 0) return;
+                dragging = true;
+                dragged = false;
+                startX = event.clientX;
+                dragStartPosition = position;
+                viewport.classList.add('active');
+            });
+
+            window.addEventListener('pointermove', event => {
+                if (!dragging) return;
+                const deltaX = event.clientX - startX;
+                if (Math.abs(deltaX) > 5) dragged = true;
+                position = dragStartPosition + deltaX;
+                normalizePosition();
+                track.style.transform = `translate3d(${position}px, 0, 0)`;
+            });
+
+            function endDrag() {
+                if (!dragging) return;
+                dragging = false;
+                viewport.classList.remove('active');
+                if (dragged) {
+                    suppressClick = true;
+                    window.setTimeout(() => { suppressClick = false; }, 100);
+                }
+                previousTime = performance.now();
+            }
+
+            window.addEventListener('pointerup', endDrag);
+            window.addEventListener('pointercancel', endDrag);
+            viewport.addEventListener('click', event => {
+                if (suppressClick) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+            }, true);
+
+            requestAnimationFrame(animate);
+        }
+
+        // 2. 初始化 3 個內容分頁的格線圖鑑
+        function initCategoryGrids() {
+            const pages = ['east', 'west', 'modern'];
+            pages.forEach(pageKey => {
+                const container = document.getElementById(`grid-${pageKey}`);
+                const items = vesselsData.filter(v => v.page === pageKey);
+                
+                container.innerHTML = items.map(item => `
+                    <article onclick="openDetailModal('${item.id}')" class="gallery-card group cursor-pointer flex flex-col">
+                        <div class="w-full aspect-[4/5] overflow-hidden bg-[#ffffff00] mb-5">
+                            <img src="${item.images[0]}" alt="${item.title}" loading="lazy"
+                                 onerror="this.src='https://placehold.co/600x750/E5E0D8/68645E?text=Ceramica'"
+                                 class="w-full h-full ${item.id === 'delft-tulip' ? 'object-contain object-center scale-[1.18]' : item.id === 'goryeo-celadon' ? 'object-contain object-center scale-[0.92]' : 'object-cover'}">
+                        </div>
+                        <div class="flex items-center justify-between text-[11px] tracking-[0.2em] uppercase text-[var(--accent-color)] mb-2">
+                            <span>${item.category}</span>
+                            <span>No. ${item.index}</span>
+                        </div>
+                        <h3 class="font-serif-editorial text-2xl md:text-3xl font-light mb-3 group-hover:text-[var(--accent-color)] transition-colors">${item.title}</h3>
+                        <p class="text-sm text-[var(--text-secondary)] font-light leading-relaxed line-clamp-2 mb-5">${item.history}</p>
+                        <div class="mt-auto pt-4 border-t border-[var(--border-color)] text-xs tracking-[0.18em] uppercase flex items-center justify-between">
+                            <span>閱讀完整圖鑑與多圖</span>
+                            <span class="group-hover:translate-x-1 transition-transform">→</span>
+                        </div>
+                    </article>
+                `).join('');
+            });
+        }
+
+        // 3. 頁面導覽切換功能 (對應 4 個頁面)
+        function navigateTo(pageId) {
+            document.querySelectorAll('.page-view').forEach(view => view.classList.remove('active'));
+            const target = document.getElementById(`page-${pageId}`);
+            if (target) target.classList.add('active');
+
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.toggle('active-link', link.dataset.nav === pageId);
+            });
+
+            window.scrollTo(0, 0);
+        }
+
+        // 4. 開啟花器詳情鑑賞彈窗
+        function openDetailModal(id) {
+            const item = vesselsData.find(v => v.id === id);
+            if (!item) return;
+
+            document.getElementById('modal-category').textContent = `${item.category} · No. ${item.index}`;
+            document.getElementById('modal-title-en').textContent = item.titleEn;
+            document.getElementById('modal-title').textContent = item.title;
+            document.getElementById('modal-origin').textContent = item.origin;
+            document.getElementById('modal-technique').textContent = item.technique;
+            document.getElementById('modal-history').textContent = item.history;
+            document.getElementById('modal-craft').textContent = item.craft;
+            document.getElementById('modal-tips').textContent = item.tips;
+
+            const imagesContainer = document.getElementById('modal-images');
+            imagesContainer.innerHTML = item.images.map((src, idx) => `
+                <figure class="w-full overflow-hidden bg-[#F4F4F400]">
+                    <img src="${src}" alt="${item.title} 寫真 ${idx + 1}" class="w-full h-auto ${item.id === 'delft-tulip' ? 'object-contain object-center scale-[1.18]' : item.id === 'goryeo-celadon' ? 'object-contain object-center scale-[0.82] my-8' : 'object-cover'}"
+                         onerror="this.src='https://placehold.co/1200x800/F4F4F4/333333?text=Ceramica+Detail'">
+                    <figcaption class="bg-white pt-2 text-[11px] tracking-[0.15em] uppercase text-[var(--text-secondary)]">
+                        Plate 0${idx + 1} — ${item.titleEn}
+                    </figcaption>
+                </figure>
+            `).join('');
+
+            const modal = document.getElementById('detail-modal');
+            modal.classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // 5. 關閉詳情彈窗
+        function closeDetailModal() {
+            const modal = document.getElementById('detail-modal');
+            modal.classList.remove('open');
+            document.body.style.overflow = '';
+        }
+
+        // 手機版選單開關
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        }
+
+        // ESC 鍵關閉彈窗
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'Escape') return;
+            if (document.getElementById('game-modal').classList.contains('open')) {
+                closeGameModal();
+            } else {
+                closeDetailModal();
+            }
+        });
+
+        // 頁面載入後初始化
+        window.addEventListener('DOMContentLoaded', () => {
+            initMarquee();
+            initCategoryGrids();
+            initGameFeatures();
+        });
+    </script>
+</body>
+</html>
